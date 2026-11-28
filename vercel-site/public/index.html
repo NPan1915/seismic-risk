@@ -217,7 +217,7 @@ select{background:var(--bg);color:var(--fg);border:1px solid var(--rule);border-
 </div></div>
 <div id="tip" class="glass">Hover a circle or dot</div>
 <div id="introEl"><div class="itop"><h1>Seismik</h1>
- <p>A global earthquake atlas built on 125 years of USGS records. Our machine learning model displays major siesmic zones and live activity, ranks regions by how likely they are to see a major quake in the next decade, and shows how many people live nearby.</p>
+ <p>A global earthquake atlas built on 125 years of USGS records. Our machine learning model displays major seismic zones and live activity, ranks regions by how likely they are to see a major quake in the next decade, and shows how many people live nearby.</p>
  </div>
  <div class="ibot"><div class="icta">Click anywhere to begin<span class="caret"></span></div><div class="icta">PostGIS &middot; scikit-learn &middot; three.js &middot; USGS data</div></div></div>
 <div id="tourBlock"></div><div id="tourHL"></div><div id="tourPing"></div>
@@ -272,7 +272,7 @@ function cluster(list,deg){
   out.push({m})}
  return out}
 const GEO=new THREE.SphereGeometry(1,14,10),OUT=new THREE.Mesh(GEO,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide}));OUT.scale.setScalar(1.3);   // white rim marks the selected marker
-function build(){while(dots.children.length)dots.remove(dots.children[0]);hov=null;
+function build(){while(dots.children.length)dots.remove(dots.children[0]);hov=null;dots.visible=!S.live;
  const key=mode==='impact'?'r_impact':'r_vol',vis=zones.filter(passes);
  for(const c of cluster(vis,LV[level][1]*gs)){const m=c.m,k=m.length,v=new THREE.Vector3();let t=0,rk=0,vo=0,im=0,mx=0,pp=0,ac=0;
   m.forEach(z=>{v.addScaledVector(z.v3,z.risk);t+=z[key];rk+=z.risk;vo+=z.vol;im+=z.impact;mx=Math.max(mx,z.maxmag);pp=Math.max(pp,z.pp||0);ac+=z.accel||0});
@@ -285,7 +285,7 @@ const relevel=()=>{const l=lvl();if(l!==level){level=l;build()}};
 const zoom=d=>{fly=null;cam.position.z=Math.max(125,Math.min(520,cam.position.z+d));relevel()};
 // ---- interaction ----
 const el=ren.domElement,v3=new THREE.Vector3();
-function pick(cx,cy){let best=null,bd=1e9;globe.updateMatrixWorld(true);
+function pick(cx,cy){if(S.live)return null;let best=null,bd=1e9;globe.updateMatrixWorld(true);
  dots.children.forEach(m=>{m.getWorldPosition(v3);if(v3.dot(cam.position)<R*R)return;
   const dist=cam.position.distanceTo(v3),pr=m.userData.s*innerHeight/(2*Math.tan(Math.PI/8)*dist),thr=Math.max(14,pr+6);
   const p=v3.clone().project(cam),d=Math.hypot((p.x+1)/2*innerWidth-cx,(1-p.y)/2*innerHeight-cy);if(d<thr&&d<bd){bd=d;best=m}});return best}
@@ -491,7 +491,7 @@ async function loadLive(){try{const r=await fetch(LIVE_URL);if(!r.ok)throw new E
   LIVE=j.features.filter(f=>f.geometry&&f.properties&&f.properties.mag!=null).map(f=>({lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],depth:f.geometry.coordinates[2],mag:f.properties.mag,place:f.properties.place||'',time:f.properties.time,url:f.properties.url}));liveAt=Date.now();liveErr=false}
  catch(_){liveErr=true}buildLive()}
 function setLive(on,persist=true){S.live=on;clearInterval(liveTimer);if(on){loadLive();liveTimer=setInterval(()=>{Date.now()-liveAt>3e5?loadLive():buildLive()},6e4)}else buildLive();
- build();syncUI();if(persist)save()}
+ build();if(on)closeDetail(true);if(!on)liveHov=null;syncUI();if(persist)save()}
 function pickLive(cx,cy){if(!S.live)return null;let best=null,bd=1e9;globe.updateMatrixWorld(true);
  liveGroup.children.forEach(m=>{m.getWorldPosition(v3);if(v3.dot(cam.position)<R*R)return;const dist=cam.position.distanceTo(v3),pr=m.userData.s*innerHeight/(2*Math.tan(Math.PI/8)*dist),thr=Math.max(9,pr+4),p=v3.clone().project(cam),d=Math.hypot((p.x+1)/2*innerWidth-cx,(1-p.y)/2*innerHeight-cy);if(d<thr&&d<bd){bd=d;best=m}});return best}
 const fmtLive=e=>'M'+e.mag.toFixed(1)+' \u00b7 '+esc(e.place||'Unnamed location')+' \u00b7 '+agoLive(Date.now()-e.time)+(e.depth==null?'':' \u00b7 '+Math.round(e.depth)+' km deep')+' \u00b7 click to open on USGS';
@@ -544,7 +544,7 @@ function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
  if(!drag){globe.rotation.y+=wy*dt;globe.rotation.x+=wx*dt;
   const k=Math.exp(-FRICTION*dt);wy*=k;wx*=k;if(Math.abs(wy)<.02)wy=0;if(Math.abs(wx)<.02)wx=0;
   if(globe.rotation.x>TILT){globe.rotation.x=TILT;wx=0}if(globe.rotation.x<-TILT){globe.rotation.x=-TILT;wx=0}
-  if(intro.on&&!intro.t0)globe.rotation.y+=.12*dt;else if(spin&&!fly&&!(tour.on&&tour.i>0)&&!(hoverPause&&hov)&&now-lastClick>resumeMs)globe.rotation.y+=AUTO*dt}   // keeps spinning while the mouse moves; a click stops it
+  if(intro.on&&!intro.t0)globe.rotation.y+=.12*dt;else if(spin&&!fly&&!(tour.on&&tour.i>0)&&!(hoverPause&&(hov||liveHov))&&now-lastClick>resumeMs)globe.rotation.y+=AUTO*dt}   // keeps spinning while the mouse moves; a click stops it
  ren.render(scene,cam)}
 (function loop(){requestAnimationFrame(loop);tick(performance.now())})();
 </script><script>

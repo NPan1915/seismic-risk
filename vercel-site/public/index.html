@@ -393,21 +393,30 @@ const STEPS=[
  {sel:'mag',title:'Magnitude mix',text:'The share of this area\u2019s earthquakes in each size band, from small (under 5) to major (7+). Hover a segment for the exact count.'},
  {sel:'depth',title:'Depth profile',text:'Shallow earthquakes (under 70 km) tend to do the most damage near the surface; deep ones (over 300 km) are usually felt more weakly over a wider area.'},
  {sel:'dec',title:'Earthquakes per decade',text:'M5+ events in each decade from the 1900s to the 2020s. Hover a bar for the exact count. Recent decades look busier partly because modern instruments record more.'},
+ {ext:'fBtn',title:'Search & filter',text:'This button, top left, opens the search panel. Use it to narrow the globe down to the places you care about instead of hunting for dots by hand.'},
+ {ext:'fPanel',openF:1,title:'Filters and results',text:'Type a country, area or continent, or tap a continent chip. Sliders narrow by volatility, human impact, people nearby, largest quake and rate-rise chance. The globe updates as you go.',sub:'The Results tab ranks every match; sort it by risk, impact, volatility, people, largest or rate-rise, then click a row to fly to that zone and open its details. Reset puts everything back.'},
+ {ext:'liveBtn',title:'Live mode',text:'Live shows real earthquakes from the last 24 hours, straight from the USGS. Switching it on hides the red zones so you only see what is shaking right now. This part is separate from the model.',sub:'Newer quakes are brighter and pulse for their first hour; older ones fade toward amber. Bigger quake, bigger dot. The globe pauses spinning while you hover one.'},
+ {title:'Live zones',text:'Lots of small quakes pile up around a big one, usually aftershocks. Live mode groups them into one zone around the biggest quake. Click a zone to open the list in this panel: the main quake, every smaller one nearby, and a news search link. Click any row to open it on USGS.',sub:'Grouping is by distance and size, so a few small quakes may be unrelated. Set the minimum live magnitude in \u2699 Settings.'},
  {title:"You're all set",text:'Click anywhere outside this panel to close it, drag the globe to spin it, scroll or use + / \u2212 to zoom, use Search & filter on the left to narrow the globe by country, area or metrics, and open \u2699 Settings to change colors, grouping and more. Use Live to see the last 24 hours of quakes, and About for how it works and how well it performs. You can replay this tutorial from Settings.'}];
 const tq=k=>detail.querySelector(`[data-t="${k}"]`);
-function tourEnd(){tour.on=false;tourBlock.classList.remove('on');tourHL.classList.remove('on');tourCard.classList.remove('on');tourPing.style.display='none'}
+function tourEnd(){tour.on=false;tour.ext=false;fOpen(false);tourBlock.classList.remove('on');tourHL.classList.remove('on');tourCard.classList.remove('on');tourPing.style.display='none'}
 function tourPlace(el){const W=innerWidth,H=innerHeight,cw=tourCard.offsetWidth||320,ch=tourCard.offsetHeight||190,st=tourCard.style;
  if(el){const r=el.getBoundingClientRect(),p=6;Object.assign(tourHL.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+p*2+'px',height:r.height+p*2+'px'})}
  if(W<820){st.left='16px';st.top=(H-ch-16)+'px';st.width=(W-32)+'px';return}
  st.width='320px';
+ if(el&&tour.ext){const r=el.getBoundingClientRect();
+  if(r.left>W/2){st.left=Math.max(16,Math.min(W-cw-16,r.right-cw))+'px';st.top=Math.min(H-ch-16,r.bottom+16)+'px'}   // button top right: card hangs below it
+  else{st.left=Math.min(W-cw-16,r.right+18)+'px';st.top=Math.max(16,Math.min(H-ch-16,r.top))+'px'}return}
  if(el){const r=el.getBoundingClientRect(),pr=detail.getBoundingClientRect();st.left=Math.max(16,pr.left-cw-18)+'px';st.top=Math.max(76,Math.min(H-ch-16,r.top+r.height/2-ch/2))+'px'}
  else{st.left=(W-cw)/2+'px';st.top=(H-ch-28)+'px'}}
-function tourGo(i,dir=1){tour.on=true;tour.i=i;const st=STEPS[i],el=st.sel?tq(st.sel):null;
+function tourGo(i,dir=1){if(i===0&&S.live)setLive(false,false);   // the first step asks you to click a red zone, which live mode hides
+ tour.on=true;tour.i=i;const st=STEPS[i],el=st.ext?document.getElementById(st.ext):st.sel?tq(st.sel):null;tour.ext=!!st.ext;
+ if(!!st.openF!==fPanel.classList.contains('open'))fOpen(!!st.openF);
  if(st.sel&&!el){const j=i+dir;return j>=0&&j<STEPS.length?tourGo(j,dir):tourEnd()}   // skip sections that have no data
  tour.el=el;tTitle.textContent=st.title;tText.textContent=st.text;tSub.textContent=st.sub||'';tSub.style.display=st.sub?'block':'none';
  tStep.textContent=i?`STEP ${i} OF ${STEPS.length-1}`:'WELCOME';tBack.style.display=i>1?'inline-block':'none';tNext.style.display=i?'inline-block':'none';tNext.textContent=i===STEPS.length-1?'Done':'Next';
  tourCard.classList.add('on');tourBlock.classList.toggle('on',i>0);tourHL.classList.toggle('on',!!el);if(i>0)tourPing.style.display='none';
- if(el){el.scrollIntoView({block:'center',behavior:'smooth'});const t0=performance.now();(function f(){tourPlace(el);if(tour.on&&tour.i===i&&performance.now()-t0<700)requestAnimationFrame(f)})()}else tourPlace(null)}
+ if(el){if(!st.ext)el.scrollIntoView({block:'center',behavior:'smooth'});const t0=performance.now();(function f(){tourPlace(el);if(tour.on&&tour.i===i&&performance.now()-t0<700)requestAnimationFrame(f)})()}else tourPlace(null)}
 function pingUpdate(){let b=null;globe.updateMatrixWorld(true);
  dots.children.forEach(m=>{m.getWorldPosition(v3);if(v3.dot(cam.position)<R*R*1.05)return;const p=v3.clone().project(cam),x=(p.x+1)/2*innerWidth,y=(1-p.y)/2*innerHeight;
   if(x<90||x>innerWidth-90||y<90||y>innerHeight-90||(x<320&&y<340))return;const sc=m.userData.k*1e3+m.userData.s;if(!b||sc>b.sc)b={sc,x,y,s:m.userData.s}});

@@ -1,11 +1,11 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Seismik</title><link rel="icon" type="image/png" sizes="32x32" href="/seismik_favicon.png"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Seismik</title><script>try{if(JSON.parse(localStorage.getItem("seismic-settings")||"{}").theme==="light")document.documentElement.dataset.theme="light"}catch(e){}</script><link rel="icon" type="image/png" sizes="32x32" href="/seismik_favicon.png"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="apple-touch-icon" href="/seismik_favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0b0d;--panel:#121316;--rule:#2b2d33;--fg:#e8e4da;--mut:#8d8a82;--acc:#e0a24a;--track:#2b2d33;--cur:#ff5a5a; --ayt: #dbe93a;
+:root{--bg:#0a0b0d;--panel:#121316;--rule:#2b2d33;--fg:#e8e4da;--mut:#8d8a82;--acc:#e0a24a;--track:#2b2d33;--cur:#ff5a5a; --ayt: #dbe93a;--onacc:#14110a;--ringrgb:232,228,218;--ovr:10,11,13;--dim:5,6,8;--body:#cfcabd;--tsh:#6b4a1d;--hov:rgba(255,255,255,.07);
 --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--font:var(--mono);--head:var(--mono);--pixel:"Press Start 2P","Courier New",monospace;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -21,7 +21,7 @@ body.go{animation-play-state:running}
 @media (prefers-reduced-motion:reduce){body{opacity:1;animation:none}}
 /* corner readout */
 .lcol{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:min(380px,calc(100% - 110px));z-index:5}
-.hud{padding-left:2px;text-shadow:0 1px 3px #000}
+.hud{padding-left:2px;text-shadow:0 1px 3px var(--sh,#000)}
 .hud p{margin:0}#src{color:var(--fg)}#cnt{font:11.5px var(--mono);color:var(--mut);margin-top:2px}
 .row2{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
 #tip{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:8px 12px;max-width:min(420px,calc(100% - 100px));font-size:12.5px}
@@ -48,8 +48,8 @@ body.go{animation-play-state:running}
 .sw i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:2px;background:var(--mut);transition:transform .15s,background .15s}
 .sw input:checked+i{background:var(--acc);border-color:var(--acc)}.sw input:checked+i::after{transform:translateX(16px);background:var(--bg)}
 .sw input:focus-visible+i,.gear:focus-visible,.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.btn{border:1px solid var(--mut);background:none;padding:4px 10px;border-radius:3px;cursor:pointer;font-size:12px}.btn:hover{background:rgba(255,255,255,.07)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#14110a;font-weight:600}.btn.pri:hover{background:#ecb55f}
+.btn{border:1px solid var(--mut);background:none;padding:4px 10px;border-radius:3px;cursor:pointer;font-size:12px}.btn:hover{background:var(--hov)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}.btn.pri:hover{background:#ecb55f}
 .sws{display:flex;gap:8px;margin-top:8px}.sws button{width:22px;height:22px;border-radius:50%;border:1px solid var(--rule);cursor:pointer;padding:0}
 .sws button.on{outline:2px solid var(--fg);outline-offset:2px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;margin:2px 0 0;cursor:pointer}
@@ -69,7 +69,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:16px;border:0;border-radiu
 .tile small{display:block;color:var(--mut);font-size:11px;line-height:1.3;min-height:14px}
 .dh{font:500 13px var(--head);margin:20px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--rule)}
 .ev{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
-.ev.lk{text-decoration:none;color:inherit}.ev.lk:hover{background:rgba(255,255,255,.06)}.ev.lk .t small{display:block}.lscroll{max-height:46vh;overflow:auto}
+.ev.lk{text-decoration:none;color:inherit}.ev.lk:hover{background:var(--hov)}.ev.lk .t small{display:block}.lscroll{max-height:46vh;overflow:auto}
 .mag{flex:none;width:46px;height:28px;border-radius:3px;display:grid;place-items:center;font:600 12.5px var(--mono)}
 .ev .t{min-width:0}.ev .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev .t small{color:var(--mut);font-size:11.5px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--rule)}.kv span{color:var(--mut)}.kv b{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
@@ -82,10 +82,10 @@ input[type=range]::-moz-range-thumb{width:10px;height:16px;border:0;border-radiu
 .cursor-on,.cursor-on *{cursor:none!important}
 #curDot,#curRing{position:fixed;left:0;top:0;pointer-events:none;z-index:99;display:none;will-change:transform}
 #curDot{width:5px;height:5px;border-radius:50%;background:var(--cur);transition:opacity .15s,width .15s,height .15s}
-#curRing{width:28px;height:28px;border-radius:50%;border:1px solid rgba(232,228,218,.85);transition:width .18s,height .18s,border-color .18s,opacity .18s}
+#curRing{width:28px;height:28px;border-radius:50%;border:1px solid rgba(var(--ringrgb),.85);transition:width .18s,height .18s,border-color .18s,opacity .18s}
 .c-hover #curRing{width:40px;height:40px;border-color:var(--cur)}.c-hover #curDot{width:7px;height:7px}
-.c-grab #curRing{width:20px;height:20px;border-color:rgba(232,228,218,.5)}.c-grab #curDot{width:4px;height:4px}
-.c-ui #curRing{width:18px;height:18px;border-color:rgba(232,228,218,.6)}
+.c-grab #curRing{width:20px;height:20px;border-color:rgba(var(--ringrgb),.5)}.c-grab #curDot{width:4px;height:4px}
+.c-ui #curRing{width:18px;height:18px;border-color:rgba(var(--ringrgb),.6)}
 .c-out #curDot,.c-out #curRing{opacity:0}
 /* search & filter panel (left) */
 .fbtn{padding:7px 12px;cursor:pointer;font-size:12.5px}.fbtn:hover{border-color:var(--mut)}
@@ -98,14 +98,14 @@ input[type=range]::-moz-range-thumb{width:10px;height:16px;border:0;border-radiu
 .fsearch{position:relative;margin:12px 0 6px}
 .fsearch input{width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:3px;padding:8px 10px;color:var(--fg);font:inherit}.fsearch input:focus{outline:none;border-color:var(--acc)}
 .sugg{display:none;position:absolute;left:0;right:0;top:100%;margin-top:2px;background:var(--panel);border:1px solid var(--mut);border-radius:3px;z-index:5;max-height:260px;overflow:auto}
-.sg{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--rule)}.sg:last-child{border-bottom:0}.sg:hover{background:rgba(255,255,255,.07)}.sg small{color:var(--mut);white-space:nowrap}
+.sg{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--rule)}.sg:last-child{border-bottom:0}.sg:hover{background:var(--hov)}.sg small{color:var(--mut);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .chip{border:1px solid var(--mut);background:none;border-radius:3px;padding:3px 8px;font-size:12px;cursor:pointer}.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.chip.sel{background:var(--acc);border-color:var(--acc);color:#14110a}
+.chip.sel{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .ftabs{margin:8px 0}.ftabs button{flex:1}
 .fbody{flex:1;min-height:0;overflow:auto;padding-right:2px}
 .fl{font:500 13px var(--head);margin:12px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--rule)}
-.frow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);cursor:pointer}.frow:hover{background:rgba(255,255,255,.05)}
+.frow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);cursor:pointer}.frow:hover{background:var(--hov)}
 .rk{flex:none;width:22px;color:var(--mut);font:12px var(--mono);text-align:right}
 .fi{min-width:0;flex:1}.fi b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fi small,.fv small{color:var(--mut);font-size:11.5px;display:block}
 .fv{text-align:right;flex:none}.fv b{font:500 14px var(--head)}
@@ -118,20 +118,20 @@ select{background:var(--bg);color:var(--fg);border:1px solid var(--rule);border-
 .tb.on{border-color:var(--acc);color:var(--acc)}
 .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin-right:7px}.tb.on .ldot{background:#fff6c2}
 #liveLine{font:11.5px var(--mono);color:var(--acc);margin-top:2px}
-#aboutBack{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,6,8,.74);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+#aboutBack{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(var(--dim),.74);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
 #aboutBack.open{opacity:1;visibility:visible}
 .about{position:relative;width:min(640px,100%);max-height:100%;overflow:auto;padding:22px 24px 18px}
 .about h2{font:500 17px var(--head);margin:0 28px 2px 0}.about .sub{color:var(--mut);font-size:12px}
 .about h3{font:500 13px var(--head);margin:20px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--rule)}
-.about p{color:#cfcabd;margin:9px 0;line-height:1.65}.about a{color:var(--acc)}
+.about p{color:var(--body);margin:9px 0;line-height:1.65}.about a{color:var(--acc)}
 .tbar,.tb{transition:opacity .9s ease .15s,border-color .15s}.intro-on .tbar{opacity:0;pointer-events:none}
 /* intro screen */
 #introEl{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;justify-content:space-between;padding:clamp(22px,4.5vw,56px);cursor:pointer;
- background:linear-gradient(90deg,rgba(10,11,13,.9) 0%,rgba(10,11,13,.62) 36%,rgba(10,11,13,0) 66%);transition:opacity .9s ease}
+ background:linear-gradient(90deg,rgba(var(--ovr),.9) 0%,rgba(var(--ovr),.62) 36%,rgba(var(--ovr),0) 66%);transition:opacity .9s ease}
 #introEl.out{opacity:0}
-#introEl h1{font:400 clamp(26px,6.4vw,88px)/1.15 var(--pixel);letter-spacing:.03em;text-transform:uppercase;margin:0;text-shadow:.07em .07em 0 #6b4a1d}
+#introEl h1{font:400 clamp(26px,6.4vw,88px)/1.15 var(--pixel);letter-spacing:.03em;text-transform:uppercase;margin:0;text-shadow:.07em .07em 0 var(--tsh)}
 .itag{font:400 clamp(13px,1.5vw,16px) var(--head);color:var(--acc);margin:18px 0 18px;letter-spacing:.02em}
-#introEl p{margin:0 0 10px;max-width:min(460px,88vw);font-size:13.5px;line-height:1.6;color:#d6d1c4}
+#introEl p{margin:0 0 10px;max-width:min(460px,88vw);font-size:13.5px;line-height:1.6;color:var(--body)}
 #introEl .imut{color:var(--mut);font-size:12.5px}
 .icta{font:500 13px var(--mono);letter-spacing:.06em;margin-bottom:8px}
 .caret{display:inline-block;width:4px;height:15px;background:var(--acc);margin-left:8px;vertical-align:-3px;animation:blink 1.0s steps(2,start) infinite}
@@ -141,16 +141,19 @@ select{background:var(--bg);color:var(--fg);border:1px solid var(--rule);border-
 .intro-on .hud,.intro-on .gear,.intro-on .zoomk,.intro-on #tip{opacity:0;pointer-events:none}
 /* tutorial */
 #tourBlock{position:fixed;inset:0;z-index:60;display:none}#tourBlock.on{display:block}
-#tourHL{position:fixed;z-index:61;pointer-events:none;border-radius:3px;border:1.5px solid var(--acc);box-shadow:0 0 0 9999px rgba(5,6,8,.7);opacity:0;visibility:hidden;transition:left .22s,top .22s,width .22s,height .22s,opacity .22s,visibility .22s}
+#tourHL{position:fixed;z-index:61;pointer-events:none;border-radius:3px;border:1.5px solid var(--acc);box-shadow:0 0 0 9999px rgba(var(--dim),.7);opacity:0;visibility:hidden;transition:left .22s,top .22s,width .22s,height .22s,opacity .22s,visibility .22s}
 #tourHL.on{opacity:1;visibility:visible}
 #tourPing{position:fixed;left:0;top:0;z-index:55;pointer-events:none;display:none}
 #tourPing::after{content:"";position:absolute;inset:0;border:1.5px solid var(--fg);border-radius:50%;animation:ping 1.5s ease-out infinite}
 @keyframes ping{0%{transform:scale(.7);opacity:.95}100%{transform:scale(1.7);opacity:0}}
 .tourcard{position:fixed;z-index:70;width:320px;padding:16px 18px 14px;border-left:3px solid var(--acc);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .22s,transform .22s,visibility .22s,left .25s,top .25s}
 .tourcard.on{opacity:1;visibility:visible;transform:none}
-.tourcard h3{font:500 15px/1.3 var(--head);margin:2px 0 6px}.tourcard p{margin:0;color:#cfcabd}.tourcard .tsub{margin-top:8px;color:var(--mut);font-size:12px}
+.tourcard h3{font:500 15px/1.3 var(--head);margin:2px 0 6px}.tourcard p{margin:0;color:var(--body)}.tourcard .tsub{margin-top:8px;color:var(--mut);font-size:12px}
 .tstep{font:500 10.5px var(--mono);color:var(--acc);min-height:12px}
 .tbtn{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+/* light theme: white globe, grey backdrop */
+[data-theme=light]{--ayt:#7d8500;--bg:#d2d5db;--panel:#e8eaee;--rule:#b4b9c3;--fg:#1a1d23;--mut:#535b67;--acc:#8f5800;--track:#b4b9c3;--onacc:#fff;--ringrgb:27,30,36;--ovr:210,213,219;--dim:56,62,72;--body:#333842;--tsh:#d9ae5c;--hov:rgba(0,0,0,.07);--sh:#e8eaee}
+[data-theme=light] .btn.pri:hover{background:#a86400}[data-theme=light] .tb.on .ldot{background:#d98a1f}
 </style></head><body>
 <div class="lcol" id="lcol"><div class="hud"><p id="src"></p><p id="cnt"></p><p id="liveLine"></p></div><button class="fbtn glass" id="fBtn">Search &amp; filter</button></div>
 <div class="tbar"><button class="tb glass" id="liveBtn" aria-pressed="false"><i class="ldot"></i><span id="liveTxt">Live</span></button><button class="tb glass" id="aboutBtn">About</button></div>
@@ -158,6 +161,7 @@ select{background:var(--bg);color:var(--fg);border:1px solid var(--rule);border-
 <div class="panel glass" id="panel" role="dialog" aria-label="Settings">
  <div class="ph"><b>Settings</b><button class="link" id="resetBtn">Reset to defaults</button></div>
  <div class="sec">Display</div>
+ <div class="row"><span>Theme</span><div class="seg" id="thSeg"><button data-th="dark">Dark</button><button data-th="light">Light</button></div></div>
  <div class="row"><span>Color by</span><div class="seg" id="seg"><button data-m="vol">Volatility</button><button data-m="impact">Human impact</button></div></div>
  <div class="row col"><div class="rl"><span>Grouping</span><b id="grpL"></b></div><input id="grp" type="range" min="0" max="200" step="10"></div>
  <label class="row sw"><span>Grid lines</span><input id="gridSw" type="checkbox"><i></i></label>
@@ -238,15 +242,32 @@ const R=100,W=innerWidth,H=innerHeight;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,W/H,1,2000);cam.position.z=380;
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(W,H);ren.setPixelRatio(devicePixelRatio);document.body.prepend(ren.domElement);
 const globe=new THREE.Group();scene.add(globe);
-function earthTex(){const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+function earthTex(theme){const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),L=theme==='light';
+ if(L){g.fillStyle='#f0f1f4';g.fillRect(0,0,W,H);g.lineJoin='round';
+  if(typeof CT!=='undefined'){g.strokeStyle='#a3aab6';g.lineWidth=.9;                       // country borders
+   for(const off of [0,W])for(const ct of CT)for(const r of ct.rings){g.beginPath();r.forEach((q,i)=>{const px=((q[0]+90)/360)*W+off,py=((90-q[1])/180)*H;i?g.lineTo(px,py):g.moveTo(px,py)});g.closePath();g.stroke()}}
+  g.strokeStyle='#6a7380';g.lineWidth=1.3;                                                  // coastlines
+  for(const off of [0,W])for(const r of LAND){g.beginPath();let x=0,y=0;
+   for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];const px=((x/10+90)/360)*W+off,py=((90-y/10)/180)*H;i?g.lineTo(px,py):g.moveTo(px,py)}
+   g.closePath();g.stroke()}
+ }else{
  const sea=g.createLinearGradient(0,0,0,H);sea.addColorStop(0,'#0b2a4a');sea.addColorStop(.5,'#0d3b66');sea.addColorStop(1,'#0b2a4a');
  g.fillStyle=sea;g.fillRect(0,0,W,H);g.fillStyle='#2e5e47';g.strokeStyle='#8cc5a8';g.lineWidth=1.3;g.lineJoin='round';
  for(const off of [0,W])for(const r of LAND){g.beginPath();let x=0,y=0;
   for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];const px=((x/10+90)/360)*W+off,py=((90-y/10)/180)*H;i?g.lineTo(px,py):g.moveTo(px,py)}
-  g.closePath();g.fill();g.stroke()}
+  g.closePath();g.fill();g.stroke()}}
  const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
-globe.add(new THREE.Mesh(new THREE.SphereGeometry(R,96,64),new THREE.MeshBasicMaterial({map:earthTex()})));
-globe.add(new THREE.Mesh(new THREE.SphereGeometry(R*1.035,48,32),new THREE.MeshBasicMaterial({color:0x4aa3ff,transparent:true,opacity:.09,side:THREE.BackSide})));
+// stars behind the globe (dark theme only): lots of dim ones plus a few bright ones, on a huge sphere so they never get in the way
+const starTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
+function starLayer(n,size,lo){const pos=new Float32Array(n*3),col=new Float32Array(n*3);
+ for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,q=Math.sqrt(1-u*u),b=lo+Math.random()*(1-lo);pos.set([900*q*Math.cos(a),900*u,900*q*Math.sin(a)],i*3);col.set([b,b,b],i*3)}
+ const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));gm.setAttribute('color',new THREE.BufferAttribute(col,3));
+ const p=new THREE.Points(gm,new THREE.PointsMaterial({size:size*Math.min(devicePixelRatio||1,2),sizeAttenuation:false,vertexColors:true,map:starTex,transparent:true,depthWrite:false}));p.renderOrder=-1;return p}
+const stars=new THREE.Group();stars.add(starLayer(1100,2.2,.25),starLayer(90,4.2,.7));scene.add(stars);
+let curTheme='dark';
+const earthMat=new THREE.MeshBasicMaterial({map:earthTex('dark')}),atmo=new THREE.Mesh(new THREE.SphereGeometry(R*1.035,48,32),new THREE.MeshBasicMaterial({color:0x4aa3ff,transparent:true,opacity:.09,side:THREE.BackSide}));
+globe.add(new THREE.Mesh(new THREE.SphereGeometry(R,96,64),earthMat));
+globe.add(atmo);
 const P=(la,lo,r=R+.2)=>{la*=Math.PI/180;lo*=Math.PI/180;return new THREE.Vector3(r*Math.cos(la)*Math.sin(lo),r*Math.sin(la),r*Math.cos(la)*Math.cos(lo))};
 const lines=new THREE.Group();const lm=new THREE.LineBasicMaterial({color:0x9fc4e8,transparent:true,opacity:.18});
 for(let la=-60;la<=60;la+=30){const g=[];for(let lo=0;lo<=360;lo+=5)g.push(P(la,lo));lines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(g),lm))}
@@ -256,8 +277,9 @@ const dots=new THREE.Group();globe.add(dots);
 let mode='vol',hov=null,minRisk=.3,level=0,drag=false,px=0,py=0,wy=0,wx=0,hist=[],spin=true,lastMove=0,gs=1,lastClick=-1e18,hoverPause=true,resumeMs=3000,tour={on:false,i:0,el:null},intro={on:false,hold:false,t0:0,z0:380,x0:0},DET=null,detTried=false,downInfo=null,mx=-100,my=-100,rx=-100,ry=-100,ringOn=false;
 let FRICTION=1.8,AUTO=.07;const MAXW=14,TILT=1.45;   // glide decay, idle drift rad/s (both set from Settings); max fling speed; max tilt
 const cb=document.body.classList,FINE=typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches;
-const DEF={mode:'vol',minRisk:30,grp:100,grid:true,spin:true,spd:7,glide:42,cursor:true,hoverPause:true,resume:3,curColor:'#ff5a5a',tutorial:true,intro:true,live:false,lm:25};
+const DEF={mode:'vol',minRisk:30,grp:100,grid:true,spin:true,spd:7,glide:42,cursor:true,hoverPause:true,resume:3,curColor:'#ff5a5a',tutorial:true,intro:true,live:false,lm:25,theme:'dark'};
 const S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('seismic-settings')||'{}'))}catch(_){}
+S.live=false;   // live mode never carries over: the app always opens with it off
 const save=()=>{try{localStorage.setItem('seismic-settings',JSON.stringify(S))}catch(_){}};
 // ---- data prep: percentile ranks so shades spread evenly across the red scale ----
 function rank(key){const s=zones.map(z=>z[key]).sort((a,b)=>a-b),n=s.length;
@@ -323,19 +345,23 @@ el.onwheel=e=>{e.preventDefault();zoom(e.deltaY*.3)};
 zi.onclick=()=>zoom(-60);zo.onclick=()=>zoom(60);
 // ---- settings panel ----
 ['#ff5a5a','#ffb703','#4cc9f0','#80ed99','#c77dff','#ffffff'].forEach(c=>{const b=document.createElement('button');b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','Cursor color '+c);b.onclick=()=>change({curColor:c});sws.appendChild(b)});
-function syncUI(){seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+function syncUI(){thSeg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.th===S.theme));seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
  minR.value=S.minRisk;minRL.textContent=S.minRisk+'%';grp.value=S.grp;grpL.textContent=S.grp===0?'Off':S.grp+'%';
  gridSw.checked=S.grid;spinSw.checked=S.spin;spd.value=S.spd;spdL.textContent=(S.spd/100*57.3).toFixed(0)+'\u00b0/s';
  glide.value=S.glide;glL.textContent=S.glide<25?'Stiff':S.glide>70?'Slippery':'Medium';curSw.checked=S.cursor;tutSw.checked=S.tutorial;introSw.checked=S.intro;liveSw.checked=S.live;lmR.value=S.lm;lmL.textContent='M'+(S.lm/10).toFixed(1)+'+';hovSw.checked=S.hoverPause;resumeR.value=S.resume;resL.textContent=S.resume>=10?'Never':S.resume+'s';sws.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===S.curColor));
  
  document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%'))}
-function apply(){mode=S.mode;minRisk=S.minRisk/100;gs=S.grp/100;lines.visible=S.grid;spin=S.spin;AUTO=S.spd/100;hoverPause=S.hoverPause;resumeMs=S.resume>=10?1e15:S.resume*1000;document.documentElement.style.setProperty('--cur',S.curColor);FRICTION=4*Math.pow(.15,S.glide/100);
+function apply(){if(S.theme!==curTheme){curTheme=S.theme;const L=curTheme==='light';document.documentElement.dataset.theme=curTheme;ren.setClearColor(L?0xd2d5db:0x000000,1);stars.visible=!L;
+ const old=earthMat.map;earthMat.map=earthTex(curTheme);earthMat.needsUpdate=true;if(old)old.dispose();
+ atmo.material.color.set(L?0x7a8391:0x4aa3ff);atmo.material.opacity=L?.18:.09;lm.color.set(L?0x7a8391:0x9fc4e8);lm.opacity=L?.32:.18;OUT.material.color.set(L?0x1b1e24:0xffffff);buildLive()}
+ mode=S.mode;minRisk=S.minRisk/100;gs=S.grp/100;lines.visible=S.grid;spin=S.spin;AUTO=S.spd/100;hoverPause=S.hoverPause;resumeMs=S.resume>=10?1e15:S.resume*1000;document.documentElement.style.setProperty('--cur',S.curColor);FRICTION=4*Math.pow(.15,S.glide/100);
  const on=S.cursor&&FINE;cb.toggle('cursor-on',on);ringOn=on;curDot.style.display=curRing.style.display=on?'block':'none'}
 function change(p,rebuild){Object.assign(S,p);apply();if(rebuild)build();syncUI();save()}
 seg.onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(m)change({mode:m},true)};
 minR.oninput=()=>change({minRisk:+minR.value},true);grp.oninput=()=>change({grp:+grp.value},true);
 gridSw.onchange=()=>change({grid:gridSw.checked});spinSw.onchange=()=>{lastClick=-1e18;change({spin:spinSw.checked})};hovSw.onchange=()=>change({hoverPause:hovSw.checked});resumeR.oninput=()=>change({resume:+resumeR.value});
 spd.oninput=()=>change({spd:+spd.value});glide.oninput=()=>change({glide:+glide.value});curSw.onchange=()=>change({cursor:curSw.checked});
+thSeg.onclick=e=>{const t=e.target.dataset&&e.target.dataset.th;if(t)change({theme:t})};
 resetBtn.onclick=()=>change({...DEF},true);
 tutSw.onchange=()=>change({tutorial:tutSw.checked});introSw.onchange=()=>change({intro:introSw.checked});replayBtn.onclick=()=>{setOpen(false);tourEnd();closeDetail(true);tourGo(0)};
 const setOpen=o=>{panel.classList.toggle('open',o);gear.setAttribute('aria-expanded',String(o))};
@@ -492,7 +518,7 @@ const LIVE_URL='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_da
 globe.add(liveGroup);
 let LIVE=[],liveAt=0,liveErr=false,liveTimer=0,liveHov=null;
 const agoLive=ms=>{const m=Math.round(ms/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
-const liveColor=age=>new THREE.Color('#fff6c2').lerp(new THREE.Color('#d98a1f'),Math.min(1,age/864e5));   // newest = bright, oldest = amber
+const liveColor=age=>curTheme==='light'?new THREE.Color('#f09c00').lerp(new THREE.Color('#8a5400'),Math.min(1,age/864e5)):new THREE.Color('#fff6c2').lerp(new THREE.Color('#d98a1f'),Math.min(1,age/864e5));   // newest = bright, oldest = amber
 // group the small quakes around a bigger one into a single zone: biggest quake first, everything inside its radius joins it
 function clusterLive(evs){const arr=[...evs].sort((a,b)=>b.mag-a.mag),used=new Set(),out=[];
  arr.forEach(e=>e.v=P(e.lat,e.lon,1));
@@ -584,6 +610,7 @@ function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   const k=Math.exp(-FRICTION*dt);wy*=k;wx*=k;if(Math.abs(wy)<.02)wy=0;if(Math.abs(wx)<.02)wx=0;
   if(globe.rotation.x>TILT){globe.rotation.x=TILT;wx=0}if(globe.rotation.x<-TILT){globe.rotation.x=-TILT;wx=0}
   if(intro.on&&!intro.t0)globe.rotation.y+=.12*dt;else if(spin&&!fly&&!(tour.on&&tour.i>0)&&!(hoverPause&&(hov||liveHov))&&now-lastClick>resumeMs)globe.rotation.y+=AUTO*dt}   // keeps spinning while the mouse moves; a click stops it
+ stars.rotation.copy(globe.rotation);   // the sky turns exactly with the Earth
  ren.render(scene,cam)}
 (function loop(){requestAnimationFrame(loop);tick(performance.now())})();
 </script><script>

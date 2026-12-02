@@ -1,4 +1,4 @@
-# Seismik: where are big earthquakes most likely?
+# Seismik:
 
 Seismik is an interactive 3D globe showing which parts of the world are most likely to have a **major earthquake (magnitude 6 or bigger) in the next 10 years**, and how many people live nearby.
 

@@ -1,4 +1,4 @@
-"""Weekly job: incremental USGS ingest -> retrain -> write zones.json/metrics.json into the Vercel site folder.
+"""Runs every 3 days: incremental USGS ingest -> retrain -> write zones.json/metrics.json into the Vercel site folder.
 The GitHub Action then commits those files and Vercel redeploys. env: DATABASE_URL"""
 import datetime as dt, shutil, subprocess, sys
 from common import connect

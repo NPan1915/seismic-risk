@@ -2,7 +2,7 @@
 
 Seismik is an interactive 3D globe showing which parts of the world are most likely to have a **major earthquake (magnitude 6 or bigger) in the next 10 years**, and how many people live nearby.
 
-It uses more than 100 years of real earthquake records from the U.S. Geological Survey (USGS). It updates itself every week.
+It uses more than 100 years of real earthquake records from the U.S. Geological Survey (USGS). It updates itself every 3 days.
 
 > **This is not an earthquake prediction.** No one can say *when* or *exactly where* the next quake will hit. Seismik only ranks areas by how active they have been. See [LIMITATIONS.md](LIMITATIONS.md) for the fine print.
 
@@ -16,7 +16,7 @@ It uses more than 100 years of real earthquake records from the U.S. Geological 
 - **Live mode.** See every earthquake reported worldwide in the last 24 hours.
 - **Search and filters.** Jump to a place, or narrow the globe down to the zones you care about.
 - **Guided tour.** A short walkthrough for first-time visitors.
-- **Weekly updates.** New earthquakes are added and the whole model is re-run every Monday.
+- **Updates every 3 days.** New earthquakes are added and the whole model is re-run every 3 days.
 
 ---
 
@@ -34,7 +34,7 @@ The site's **About** panel shows the latest accuracy numbers.
 
 ## Built with
 
-Python and scikit-learn for the model, PostgreSQL with PostGIS for the map data, three.js for the globe, Vercel for hosting, and GitHub Actions for the weekly refresh.
+Python and scikit-learn for the model, PostgreSQL with PostGIS for the map data, three.js for the globe, Vercel for hosting, and GitHub Actions for the automatic refresh every 3 days.
 
 ---
 

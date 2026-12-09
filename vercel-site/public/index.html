@@ -417,7 +417,7 @@ const STEPS=[
  {sel:'rate',title:'Rate-rise chance',text:"The model's estimate that this area's rate of M4.5+ earthquakes climbs to at least 1.5\u00d7 its current level over the next 10 years. A dash means there is not enough recent activity to judge."},
  {sel:'largest',title:'Largest on record',text:'The strongest earthquake in the dataset for this area.'},
  {sel:'big',title:'Biggest ever recorded',text:'The three strongest earthquakes here since 1900, with date, depth and the nearest place. Before 1973 only M5.5 and up were reliably recorded.'},
- {sel:'rec',title:'Recent activity',text:'The six most recent earthquakes in the area: magnitude, how long ago, and how deep. Refreshed weekly.'},
+ {sel:'rec',title:'Recent activity',text:'The six most recent earthquakes in the area: magnitude, how long ago, and how deep. Refreshed every 3 days.'},
  {sel:'tel',title:'Telemetry',text:'Totals since 1900: how many events were recorded, how many were M6+ and M7+, when the last one happened, the average depth, and how the last 10 years compare with the 10 before.'},
  {sel:'mag',title:'Magnitude mix',text:'The share of this area\u2019s earthquakes in each size band, from small (under 5) to major (7+). Hover a segment for the exact count.'},
  {sel:'depth',title:'Depth profile',text:'Shallow earthquakes (under 70 km) tend to do the most damage near the surface; deep ones (over 300 km) are usually felt more weakly over a wider area.'},
@@ -575,7 +575,7 @@ function renderMetrics(){const M=MET;
  const imp=Object.entries(H.importance||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k])=>FEAT[k]||k);
  if(imp.length)h+='<p>The things the model leaned on most were '+esc(imp.length>1?imp.slice(0,-1).join(', ')+' and '+imp[imp.length-1]:imp[0])+'.</p>';
  const RC=M.rate_change;if(RC&&RC.table&&RC.table.length){const f=RC.table.find(r=>r.model==='full')||RC.table[0];h+='<p>There&rsquo;s also an experimental model for &ldquo;will this zone get more active?&rdquo;. It scored '+f.auc.toFixed(3)+', which is weak, so treat that one as a rough hint.</p>'}
- h+='<p>Latest weekly run: '+esc(M.generated_at||'unknown')+(M.n_cells?', covering '+nfmt(M.n_cells)+' zones':'')+'.</p>';aboutMetrics.innerHTML=h}
+ h+='<p>Latest update: '+esc(M.generated_at||'unknown')+(M.n_cells?', covering '+nfmt(M.n_cells)+' zones':'')+'.</p>';aboutMetrics.innerHTML=h}
 function aboutOpen(o){aboutBack.classList.toggle('open',o);
  if(o&&!metTried){metTried=true;fetch('metrics.json').then(r=>r.ok?r.text():null).then(t=>{MET=t?JSON.parse(t.replace(/\bNaN\b/g,'null')):null;renderMetrics()}).catch(()=>{MET=null;renderMetrics()})}}
 aboutBtn.onclick=()=>aboutOpen(true);aboutClose.onclick=()=>aboutOpen(false);aboutBack.onclick=e=>{if(e.target===aboutBack)aboutOpen(false)};

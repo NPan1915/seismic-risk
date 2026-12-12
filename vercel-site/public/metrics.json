@@ -1,184 +1,184 @@
 {
- "generated_at": "2026-12-07",
- "n_cells": 2088,
+ "generated_at": "2026-12-12",
+ "n_cells": 2089,
  "hazard": {
-  "base_rate": 0.24329501915708812,
+  "base_rate": 0.24269985639061753,
   "table": [
    {
     "model": "A. rate only",
-    "auc": 0.826,
-    "pr_auc": 0.672,
-    "fold_auc_mean": 0.826,
-    "fold_auc_std": 0.031
+    "auc": 0.829,
+    "pr_auc": 0.669,
+    "fold_auc_mean": 0.83,
+    "fold_auc_std": 0.027
    },
    {
     "model": "B. boundary only",
-    "auc": 0.557,
-    "pr_auc": 0.275,
-    "fold_auc_mean": 0.557,
-    "fold_auc_std": 0.033
+    "auc": 0.55,
+    "pr_auc": 0.264,
+    "fold_auc_mean": 0.552,
+    "fold_auc_std": 0.054
    },
    {
     "model": "C. rate + boundary",
-    "auc": 0.836,
-    "pr_auc": 0.68,
-    "fold_auc_mean": 0.835,
-    "fold_auc_std": 0.03
+    "auc": 0.837,
+    "pr_auc": 0.681,
+    "fold_auc_mean": 0.837,
+    "fold_auc_std": 0.031
    },
    {
     "model": "D. full (+ magnitude/depth volatility)",
     "auc": 0.856,
-    "pr_auc": 0.7,
-    "fold_auc_mean": 0.855,
-    "fold_auc_std": 0.03
+    "pr_auc": 0.699,
+    "fold_auc_mean": 0.858,
+    "fold_auc_std": 0.023
    },
    {
     "model": "heuristic: historical M6+ count",
-    "auc": 0.834,
-    "pr_auc": 0.671,
+    "auc": 0.835,
+    "pr_auc": 0.672,
     "fold_auc_mean": NaN,
     "fold_auc_std": NaN
    },
    {
     "model": "heuristic: closeness to boundary",
-    "auc": 0.598,
+    "auc": 0.6,
     "pr_auc": 0.297,
     "fold_auc_mean": NaN,
     "fold_auc_std": NaN
    }
   ],
-  "random_cv_auc": 0.854,
-  "lift_vs_best_single": 0.03,
+  "random_cv_auc": 0.856,
+  "lift_vs_best_single": 0.027,
   "importance": {
-   "n_m6_hist": 0.0257,
-   "n_recent10": 0.0221,
-   "n_hist": 0.0153,
+   "n_m6_hist": 0.0329,
+   "n_recent10": 0.0186,
+   "n_hist": 0.0115,
    "depth_mean": 0.0094,
-   "n_prior10": 0.0089,
-   "mag_mean": 0.006,
-   "mag_max": 0.0049,
-   "depth_std": 0.0045,
-   "mag_std": 0.0027,
-   "dist_boundary_km": 0.0004,
-   "rate_ratio": 0.0002
+   "depth_std": 0.0071,
+   "mag_mean": 0.0068,
+   "mag_max": 0.0067,
+   "n_prior10": 0.0065,
+   "dist_boundary_km": 0.0022,
+   "mag_std": 0.0017,
+   "rate_ratio": 0.0006
   }
  },
  "rate_change": {
-  "base_rate": 0.20520520520520522,
+  "base_rate": 0.20762286860581744,
   "table": [
    {
     "model": "rate only",
-    "auc": 0.672,
-    "pr_auc": 0.334,
-    "fold_auc_mean": 0.671,
-    "fold_auc_std": 0.024
+    "auc": 0.662,
+    "pr_auc": 0.362,
+    "fold_auc_mean": 0.66,
+    "fold_auc_std": 0.035
    },
    {
     "model": "rate + boundary",
-    "auc": 0.683,
-    "pr_auc": 0.34,
-    "fold_auc_mean": 0.685,
-    "fold_auc_std": 0.021
+    "auc": 0.674,
+    "pr_auc": 0.365,
+    "fold_auc_mean": 0.673,
+    "fold_auc_std": 0.023
    },
    {
     "model": "full",
-    "auc": 0.666,
-    "pr_auc": 0.319,
-    "fold_auc_mean": 0.665,
-    "fold_auc_std": 0.03
+    "auc": 0.657,
+    "pr_auc": 0.33,
+    "fold_auc_mean": 0.658,
+    "fold_auc_std": 0.044
    },
    {
     "model": "heuristic: persistence (recent/prior ratio)",
-    "auc": 0.362,
-    "pr_auc": 0.153,
+    "auc": 0.359,
+    "pr_auc": 0.154,
     "fold_auc_mean": NaN,
     "fold_auc_std": NaN
    }
   ],
   "importance": {
-   "rate_ratio": 0.0732,
-   "n_recent10": 0.0394,
-   "n_hist": 0.0242,
-   "mag_mean": 0.0166,
-   "mag_std": 0.0125,
-   "depth_mean": 0.0093,
-   "n_prior10": 0.0084,
-   "dist_boundary_km": 0.0054,
-   "depth_std": -0.001,
-   "mag_max": -0.0018,
-   "n_m6_hist": -0.0076
+   "rate_ratio": 0.0751,
+   "n_recent10": 0.0357,
+   "n_hist": 0.0167,
+   "mag_mean": 0.0089,
+   "dist_boundary_km": 0.0081,
+   "mag_std": 0.0074,
+   "n_prior10": 0.0038,
+   "depth_std": 0.0004,
+   "depth_mean": 0.0003,
+   "n_m6_hist": -0.005,
+   "mag_max": -0.0069
   }
  },
  "top_exposure": [
   {
    "lat": 36.0,
    "lon": 140.0,
-   "risk": 0.94,
+   "risk": 0.93,
    "pop100": 54999163.0,
-   "expected_exposed": 51611757.53
+   "expected_exposed": 51148282.05
   },
   {
    "lat": -6.0,
    "lon": 106.0,
-   "risk": 0.82,
+   "risk": 0.81,
    "pop100": 15394834.0,
-   "expected_exposed": 12607541.95
+   "expected_exposed": 12491547.41
   },
   {
    "lat": 34.0,
    "lon": 136.0,
    "risk": 0.72,
    "pop100": 12674089.0,
-   "expected_exposed": 9080911.98
-  },
-  {
-   "lat": -34.0,
-   "lon": -70.0,
-   "risk": 0.7,
-   "pop100": 8021440.0,
-   "expected_exposed": 5627243.25
+   "expected_exposed": 9184751.0
   },
   {
    "lat": 14.0,
    "lon": -90.0,
    "risk": 0.99,
    "pop100": 5682300.0,
-   "expected_exposed": 5626579.1
+   "expected_exposed": 5602929.27
+  },
+  {
+   "lat": 30.0,
+   "lon": 104.0,
+   "risk": 0.22,
+   "pop100": 24413707.0,
+   "expected_exposed": 5455261.59
   },
   {
    "lat": 4.0,
    "lon": -74.0,
    "risk": 0.48,
    "pop100": 10835949.0,
-   "expected_exposed": 5238882.05
+   "expected_exposed": 5225100.25
   },
   {
-   "lat": 30.0,
-   "lon": 104.0,
-   "risk": 0.19,
-   "pop100": 24413707.0,
-   "expected_exposed": 4565349.31
+   "lat": -34.0,
+   "lon": -70.0,
+   "risk": 0.64,
+   "pop100": 8021440.0,
+   "expected_exposed": 5168658.52
   },
   {
    "lat": 34.0,
    "lon": -118.0,
-   "risk": 0.2,
+   "risk": 0.23,
    "pop100": 18619494.0,
-   "expected_exposed": 3748087.28
+   "expected_exposed": 4256665.62
   },
   {
-   "lat": 34.0,
-   "lon": 132.0,
-   "risk": 0.65,
-   "pop100": 5723744.0,
-   "expected_exposed": 3703264.61
+   "lat": 4.0,
+   "lon": -76.0,
+   "risk": 0.71,
+   "pop100": 5048622.0,
+   "expected_exposed": 3580590.91
   },
   {
-   "lat": 38.0,
-   "lon": 28.0,
-   "risk": 0.5,
-   "pop100": 6942065.0,
-   "expected_exposed": 3470437.25
+   "lat": 24.0,
+   "lon": 120.0,
+   "risk": 0.7,
+   "pop100": 4968111.0,
+   "expected_exposed": 3478159.23
   }
  ]
 }

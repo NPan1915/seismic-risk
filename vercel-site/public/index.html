@@ -10,6 +10,7 @@
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:12.5px/1.5 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 canvas{display:block;touch-action:none;cursor:grab}
 .c-grab canvas{cursor:grabbing}
 .glass{background:var(--panel);border:1px solid var(--rule);border-radius:4px}
@@ -77,7 +78,16 @@ input[type=range]::-moz-range-thumb{width:10px;height:16px;border:0;border-radiu
 .leg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11px;color:var(--mut);margin:5px 0 8px}.leg i{display:inline-block;width:8px;height:8px;margin-right:4px}
 .dec{display:flex;align-items:flex-end;gap:2px;height:54px;margin-top:8px}.dec div{flex:1;background:var(--fg);opacity:.75;min-height:2px}
 .dec+.row2{margin-top:3px}.note{color:var(--mut);font-size:11.5px;margin:14px 0 0}
-.pan-open #tip{right:402px}@media(max-width:760px){.pan-open #tip{display:none}}
+.pan-open #tip{right:402px}@media(max-width:760px){.pan-open #tip{display:none}
+ /* phones: buttons get the top row to themselves, the readout sits below them */
+ .lcol{top:calc(62px + env(safe-area-inset-top,0px));max-width:calc(100% - 32px)}
+ .fpanel{top:calc(var(--lh,46px) + 70px + env(safe-area-inset-top,0px))}
+ #tip{display:none}
+ .f-open .zoomk,.pan-open .zoomk,.pan-open .lcol{opacity:0;pointer-events:none}
+ /* details open as a bottom sheet so the globe stays visible above it */
+ .dpanel{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:58vh;border-radius:12px 12px 0 0;border-bottom:0;
+  padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(24px)}
+ .lcol{transition:opacity .2s}}
 /* custom cursor: a dot that tracks exactly + a ring that trails it */
 .cursor-on,.cursor-on *{cursor:none!important}
 #curDot,#curRing{position:fixed;left:0;top:0;pointer-events:none;z-index:99;display:none;will-change:transform}
@@ -240,7 +250,7 @@ const LAND=[[-596,-800,-6,-10,-55,5,-6,2,44,-1,13,8],[-1592,-795,-19,-1,-26,10,6
 let zones=[[36,140,.95,.95,9.1],[35,137,.8,.8,8.4],[38,142,.9,.85,9],[34,135,.75,.7,8.1],[40,143,.8,.8,8],[33,131,.7,.6,7.3],[-35,-72,.93,.9,9.5],[-30,-71,.85,.8,8.5],[-20,-70,.88,.8,8.8],[-3,100,.92,.92,9.1],[-6,106,.8,.8,8.4],[-8,112,.7,.6,7.9],[0,98,.85,.85,8.6],[61,-150,.9,.8,9.2],[15,-95,.8,.7,8.2],[28,85,.85,.75,7.8],[35,52,.7,.55,7.4],[38,37,.8,.7,7.8],[-6,150,.82,.75,8],[-21,-175,.8,.8,8.1],[18,-72,.65,.5,7.2],[40,15,.55,.35,6.9],[34,-118,.7,.55,7.8],[37,-122,.6,.5,7.9],[45,-125,.65,.5,9],[8,127,.78,.7,7.9],[26,127,.7,.6,7.7],[-42,172,.72,.6,7.8],[52,160,.85,.8,9],[0,-80,.82,.7,8.8],[-15,-175,.75,.65,8]].map(a=>({lat:a[0],lon:a[1],risk:a[2],vol:a[3],maxmag:a[4]}));
 const R=100,W=innerWidth,H=innerHeight;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,W/H,1,2000);cam.position.z=380;
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(W,H);ren.setPixelRatio(Math.min(devicePixelRatio||1,2));document.body.prepend(ren.domElement);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(W,H);ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.5:2));/* phones: 1.5x looks the same and is much cheaper */document.body.prepend(ren.domElement);
 const globe=new THREE.Group();scene.add(globe);
 function earthTex(theme){const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),L=theme==='light';
  if(L){g.fillStyle='#f0f1f4';g.fillRect(0,0,W,H);g.lineJoin='round';
@@ -340,7 +350,11 @@ function hover(cx,cy){const lv=pickLive(cx,cy);liveHov=lv?lv.userData:null;const
  tip.textContent=lv?fmtLive(lv.userData):h?fmt(h.userData):'Hover a circle or dot';cb.toggle('c-hover',!!(h||lv))}
 const ppr=()=>R*innerHeight/(2*Math.tan(Math.PI/8)*(cam.position.z-R));   // screen pixels per radian at the globe's surface, so the point you grab follows the cursor
 const clampW=w=>Math.max(-MAXW,Math.min(MAXW,w));
-el.onpointerdown=e=>{fly=null;drag=true;wy=wx=0;px=e.clientX;py=e.clientY;lastMove=lastClick=performance.now();hist=[{t:lastMove,x:px,y:py}];
+const ptrs=new Map();let pinch=null;   // active touches on the globe; two of them = pinch zoom
+const pinchDist=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+el.onpointerdown=e=>{if(e.isPrimary)ptrs.clear();ptrs.set(e.pointerId,[e.clientX,e.clientY]);   // first finger of a new gesture resets the list
+ if(ptrs.size>=2){try{el.setPointerCapture(e.pointerId)}catch(_){}fly=null;drag=false;cb.remove('c-grab');downInfo=null;hist=[];wy=wx=0;pinch=pinchDist();return}
+ fly=null;drag=true;wy=wx=0;px=e.clientX;py=e.clientY;lastMove=lastClick=performance.now();hist=[{t:lastMove,x:px,y:py}];
  try{el.setPointerCapture(e.pointerId)}catch(_){}cb.add('c-grab');pendHov=null;hover(e.clientX,e.clientY);
  downInfo={x:px,y:py,t:lastMove,hit:hov,live:liveHov};if(!hov&&!liveHov)closeDetail()};
 const release=()=>{if(!drag)return;drag=false;cb.remove('c-grab');const n=lastClick=performance.now();hist=hist.filter(h=>n-h.t<100);
@@ -350,13 +364,17 @@ const release=()=>{if(!drag)return;drag=false;cb.remove('c-grab');const n=lastCl
  if(hist.length>1){const a=hist[0],b=hist[hist.length-1],dt=(b.t-a.t)/1000;
   if(dt>.005){wy=clampW((b.x-a.x)/dt/ppr());wx=clampW((b.y-a.y)/dt/ppr())}}   // release velocity = recent pointer speed
  hist=[]};
-onpointerup=release;onpointercancel=release;
-onpointermove=e=>{const n=lastMove=performance.now();curMove(e);
+const ptrUp=e=>{ptrs.delete(e.pointerId);if(pinch!==null){if(!ptrs.size)pinch=null;lastClick=performance.now();return}release()};
+onpointerup=ptrUp;onpointercancel=ptrUp;
+onpointermove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch!==null){if(ptrs.size>=2){const d=pinchDist();zoom(cam.position.z*(pinch/d)-cam.position.z);pinch=d}return}
+ const n=lastMove=performance.now();curMove(e);
  const ui=e.target&&e.target.closest&&e.target.closest('.hud,.panel,.gear,.zoomk,#tip,.dpanel,.tourcard,#tourBlock,#introEl,.fpanel,.fbtn,.tbar,#aboutBack');cb.toggle('c-ui',!!ui);
  if(drag){const k=1/ppr();globe.rotation.y+=(e.clientX-px)*k;globe.rotation.x=Math.max(-TILT,Math.min(TILT,globe.rotation.x+(e.clientY-py)*k));
   px=e.clientX;py=e.clientY;if(downInfo&&Math.hypot(px-downInfo.x,py-downInfo.y)>6)closeDetail();hist.push({t:n,x:px,y:py});while(hist.length&&n-hist[0].t>100)hist.shift()}
  else pendHov=ui?[-999,-999]:[e.clientX,e.clientY]};   // checked once per frame in tick()
 el.onwheel=e=>{e.preventDefault();zoom(e.deltaY*.3)};
+if(matchMedia('(pointer:coarse)').matches)['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));   // touch devices only (Mac Safari trackpads fire these too)
 zi.onclick=()=>zoom(-60);zo.onclick=()=>zoom(60);
 // ---- settings panel ----
 ['#ff5a5a','#ffb703','#4cc9f0','#80ed99','#c77dff','#ffffff'].forEach(c=>{const b=document.createElement('button');b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','Cursor color '+c);b.onclick=()=>change({curColor:c});sws.appendChild(b)});

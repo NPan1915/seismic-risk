@@ -3,7 +3,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0b0d;--panel:#121316;--rule:#2b2d33;--fg:#e8e4da;--mut:#8d8a82;--acc:#e0a24a;--track:#2b2d33;--cur:#ff5a5a; --ayt: #dbe93a;--onacc:#14110a;--ringrgb:232,228,218;--ovr:10,11,13;--dim:5,6,8;--body:#cfcabd;--tsh:#6b4a1d;--hov:rgba(255,255,255,.07);
 --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--font:var(--mono);--head:var(--mono);--pixel:"Press Start 2P","Courier New",monospace;
@@ -240,7 +240,7 @@ const LAND=[[-596,-800,-6,-10,-55,5,-6,2,44,-1,13,8],[-1592,-795,-19,-1,-26,10,6
 let zones=[[36,140,.95,.95,9.1],[35,137,.8,.8,8.4],[38,142,.9,.85,9],[34,135,.75,.7,8.1],[40,143,.8,.8,8],[33,131,.7,.6,7.3],[-35,-72,.93,.9,9.5],[-30,-71,.85,.8,8.5],[-20,-70,.88,.8,8.8],[-3,100,.92,.92,9.1],[-6,106,.8,.8,8.4],[-8,112,.7,.6,7.9],[0,98,.85,.85,8.6],[61,-150,.9,.8,9.2],[15,-95,.8,.7,8.2],[28,85,.85,.75,7.8],[35,52,.7,.55,7.4],[38,37,.8,.7,7.8],[-6,150,.82,.75,8],[-21,-175,.8,.8,8.1],[18,-72,.65,.5,7.2],[40,15,.55,.35,6.9],[34,-118,.7,.55,7.8],[37,-122,.6,.5,7.9],[45,-125,.65,.5,9],[8,127,.78,.7,7.9],[26,127,.7,.6,7.7],[-42,172,.72,.6,7.8],[52,160,.85,.8,9],[0,-80,.82,.7,8.8],[-15,-175,.75,.65,8]].map(a=>({lat:a[0],lon:a[1],risk:a[2],vol:a[3],maxmag:a[4]}));
 const R=100,W=innerWidth,H=innerHeight;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,W/H,1,2000);cam.position.z=380;
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(W,H);ren.setPixelRatio(devicePixelRatio);document.body.prepend(ren.domElement);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(W,H);ren.setPixelRatio(Math.min(devicePixelRatio||1,2));document.body.prepend(ren.domElement);
 const globe=new THREE.Group();scene.add(globe);
 function earthTex(theme){const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),L=theme==='light';
  if(L){g.fillStyle='#f0f1f4';g.fillRect(0,0,W,H);g.lineJoin='round';
@@ -293,19 +293,34 @@ const lvl=()=>intro.hold?1:LV.findIndex(l=>cam.position.z>=l[0]);
 function cluster(list,deg){
  if(!deg)return list.map(z=>({m:[z]}));
  const cos=Math.cos(deg*Math.PI/180),used=new Set(),out=[],order=list.slice().sort((a,b)=>b.risk-a.risk);
+ // bucket unit vectors into 3D cells as wide as the max chord, so only the 27 neighbouring cells need checking
+ const c=Math.sqrt(Math.max(2-2*cos,1e-9))*1.0001,cell=new Map(),ck=(x,y,z)=>x+','+y+','+z;
+ order.forEach((z,i)=>{z._i=i;const k=ck(Math.floor(z.v3.x/c),Math.floor(z.v3.y/c),Math.floor(z.v3.z/c));(cell.get(k)||cell.set(k,[]).get(k)).push(z)});
  for(const a of order){if(used.has(a))continue;const m=[a];used.add(a);
-  for(const b of order)if(!used.has(b)&&a.v3.dot(b.v3)>=cos){used.add(b);m.push(b)}
+  const ax=Math.floor(a.v3.x/c),ay=Math.floor(a.v3.y/c),az=Math.floor(a.v3.z/c),near=[];
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const L=cell.get(ck(ax+x,ay+y,az+z));if(L)for(const b of L)if(!used.has(b)&&a.v3.dot(b.v3)>=cos)near.push(b)}
+  near.sort((p,q)=>p._i-q._i).forEach(b=>{used.add(b);m.push(b)});
   out.push({m})}
  return out}
-const GEO=new THREE.SphereGeometry(1,14,10),OUT=new THREE.Mesh(GEO,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide}));OUT.scale.setScalar(1.3);   // white rim marks the selected marker
-function build(){while(dots.children.length)dots.remove(dots.children[0]);hov=null;dots.visible=!S.live;
- const key=mode==='impact'?'r_impact':'r_vol',vis=zones.filter(passes);
- for(const c of cluster(vis,LV[level][1]*gs)){const m=c.m,k=m.length,v=new THREE.Vector3();let t=0,rk=0,vo=0,im=0,mx=0,pp=0,ac=0;
+const GEO=new THREE.SphereGeometry(1,14,10),PROXY_MAT=new THREE.MeshBasicMaterial(),
+ DOT_MAT=[new THREE.MeshBasicMaterial({color:0xffffff}),new THREE.MeshBasicMaterial({color:0xffffff})],   // [single dots, grouped circles]
+ dotsGfx=new THREE.Group();globe.add(dotsGfx);   // the visible dots: one draw call per kind instead of one per marker
+let dotIM=[null,null];
+const syncDot=m=>{const u=m.userData;if(!u.im)return;m.updateMatrix();u.im.setMatrixAt(u.ii,m.matrix);u.im.instanceMatrix.needsUpdate=true},OUT=new THREE.Mesh(GEO,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide}));OUT.scale.setScalar(1.3);   // white rim marks the selected marker
+function build(){while(dots.children.length)dots.remove(dots.children[0]);hov=null;dots.visible=dotsGfx.visible=!S.live;
+ const key=mode==='impact'?'r_impact':'r_vol',vis=zones.filter(passes),CL=cluster(vis,LV[level][1]*gs);
+ dotIM.forEach(im=>{if(im){dotsGfx.remove(im);im.dispose()}});
+ const nK=[0,0];CL.forEach(c=>nK[c.m.length>1?1:0]++);
+ dotIM=nK.map((n,g)=>{if(!n)return null;const M=DOT_MAT[g];M.transparent=g===1||S.live;M.opacity=S.live?(g?.5:.65):(g?.9:1);M.depthWrite=!S.live;M.needsUpdate=true;
+  const im=new THREE.InstancedMesh(GEO,M,n);im.frustumCulled=false;im.userData.n=0;dotsGfx.add(im);return im});
+ for(const c of CL){const m=c.m,k=m.length,v=new THREE.Vector3();let t=0,rk=0,vo=0,im=0,mx=0,pp=0,ac=0;
   m.forEach(z=>{v.addScaledVector(z.v3,z.risk);t+=z[key];rk+=z.risk;vo+=z.vol;im+=z.impact;mx=Math.max(mx,z.maxmag);pp=Math.max(pp,z.pp||0);ac+=z.accel||0});
   const s=k===1?.7+Math.sqrt(m[0].risk)*.9:Math.min(11,1.8+1.15*Math.sqrt(k));   // bigger groups -> bigger circle
-  const mesh=new THREE.Mesh(GEO,new THREE.MeshBasicMaterial({color:shade(t/k),transparent:k>1||S.live,opacity:S.live?(k>1?.5:.65):(k>1?.9:1),depthWrite:!S.live}));
-  mesh.userData={k,s,lat:m[0].lat,lon:m[0].lon,risk:rk/k,vol:vo/k,impact:im/k,maxmag:mx,pop:m[0].pp===undefined?undefined:(k===1?m[0].pp:pp),accel:ac/k,keys:m.map(z=>z.key),members:m};
-  mesh.scale.setScalar(s);mesh.position.copy(v.normalize().multiplyScalar(R+s*.45));dots.add(mesh)}
+  const mesh=new THREE.Mesh(GEO,PROXY_MAT);mesh.layers.set(1);   // proxy: used for picking and the selection ring, not drawn itself
+  const IM=dotIM[k>1?1:0],ii=IM.userData.n++;IM.setColorAt(ii,shade(t/k));
+  mesh.userData={im:IM,ii,k,s,lat:m[0].lat,lon:m[0].lon,risk:rk/k,vol:vo/k,impact:im/k,maxmag:mx,pop:m[0].pp===undefined?undefined:(k===1?m[0].pp:pp),accel:ac/k,keys:m.map(z=>z.key),members:m};
+  mesh.scale.setScalar(s);mesh.position.copy(v.normalize().multiplyScalar(R+s*.45));dots.add(mesh);syncDot(mesh)}
+ dotIM.forEach(im=>{if(im&&im.instanceColor)im.instanceColor.needsUpdate=true});
  cnt.textContent=dots.children.length+' markers \u00b7 '+vis.length+' zones shown';fUpdate(vis)}
 const relevel=()=>{const l=lvl();if(l!==level){level=l;build()}};
 const zoom=d=>{fly=null;cam.position.z=Math.max(125,Math.min(520,cam.position.z+d));relevel()};
@@ -320,13 +335,13 @@ const popTip=(n,pre)=>n===undefined?'':' \u00b7 '+pre+Math.round(n).toLocaleStri
 const fmt=u=>u.k>1
  ?`${u.k} zones \u00b7 avg risk ${u.risk*100|0}% \u00b7 volatility ${u.vol.toFixed(2)} \u00b7 impact ${u.impact.toFixed(2)} \u00b7 max M${u.maxmag}`+popTip(u.pop,'up to ')+' \u00b7 zoom in to split'
  :`Cell ${dm(u.lat,'N','S')} ${dm(u.lon,'E','W')} \u00b7 risk ${u.risk*100|0}% \u00b7 volatility ${u.vol.toFixed(2)} \u00b7 max M${u.maxmag}`+popTip(u.pop,'')+(u.accel?` \u00b7 rate-rise chance ${u.accel*100|0}%`:'');
-function hover(cx,cy){const lv=pickLive(cx,cy);liveHov=lv?lv.userData:null;const h=lv?null:pick(cx,cy);if(hov&&hov!==h)hov.scale.setScalar(hov.userData.s);hov=h;
- if(h)h.scale.setScalar(h.userData.s*(h.userData.k>1?1.15:1.9));
+function hover(cx,cy){const lv=pickLive(cx,cy);liveHov=lv?lv.userData:null;const h=lv?null:pick(cx,cy);if(hov&&hov!==h){hov.scale.setScalar(hov.userData.s);syncDot(hov)}hov=h;
+ if(h){h.scale.setScalar(h.userData.s*(h.userData.k>1?1.15:1.9));syncDot(h)}
  tip.textContent=lv?fmtLive(lv.userData):h?fmt(h.userData):'Hover a circle or dot';cb.toggle('c-hover',!!(h||lv))}
 const ppr=()=>R*innerHeight/(2*Math.tan(Math.PI/8)*(cam.position.z-R));   // screen pixels per radian at the globe's surface, so the point you grab follows the cursor
 const clampW=w=>Math.max(-MAXW,Math.min(MAXW,w));
 el.onpointerdown=e=>{fly=null;drag=true;wy=wx=0;px=e.clientX;py=e.clientY;lastMove=lastClick=performance.now();hist=[{t:lastMove,x:px,y:py}];
- try{el.setPointerCapture(e.pointerId)}catch(_){}cb.add('c-grab');hover(e.clientX,e.clientY);
+ try{el.setPointerCapture(e.pointerId)}catch(_){}cb.add('c-grab');pendHov=null;hover(e.clientX,e.clientY);
  downInfo={x:px,y:py,t:lastMove,hit:hov,live:liveHov};if(!hov&&!liveHov)closeDetail()};
 const release=()=>{if(!drag)return;drag=false;cb.remove('c-grab');const n=lastClick=performance.now();hist=hist.filter(h=>n-h.t<100);
  if(downInfo&&downInfo.hit&&Math.hypot(px-downInfo.x,py-downInfo.y)<6&&n-downInfo.t<500){wy=wx=0;hist=[];openDetail(downInfo.hit);downInfo=null;return}   // a click (not a drag) on a marker
@@ -340,7 +355,7 @@ onpointermove=e=>{const n=lastMove=performance.now();curMove(e);
  const ui=e.target&&e.target.closest&&e.target.closest('.hud,.panel,.gear,.zoomk,#tip,.dpanel,.tourcard,#tourBlock,#introEl,.fpanel,.fbtn,.tbar,#aboutBack');cb.toggle('c-ui',!!ui);
  if(drag){const k=1/ppr();globe.rotation.y+=(e.clientX-px)*k;globe.rotation.x=Math.max(-TILT,Math.min(TILT,globe.rotation.x+(e.clientY-py)*k));
   px=e.clientX;py=e.clientY;if(downInfo&&Math.hypot(px-downInfo.x,py-downInfo.y)>6)closeDetail();hist.push({t:n,x:px,y:py});while(hist.length&&n-hist[0].t>100)hist.shift()}
- else if(ui)hover(-999,-999);else hover(e.clientX,e.clientY)};
+ else pendHov=ui?[-999,-999]:[e.clientX,e.clientY]};   // checked once per frame in tick()
 el.onwheel=e=>{e.preventDefault();zoom(e.deltaY*.3)};
 zi.onclick=()=>zoom(-60);zo.onclick=()=>zoom(60);
 // ---- settings panel ----
@@ -358,7 +373,9 @@ function apply(){if(S.theme!==curTheme){curTheme=S.theme;const L=curTheme==='lig
  const on=S.cursor&&FINE;cb.toggle('cursor-on',on);ringOn=on;curDot.style.display=curRing.style.display=on?'block':'none'}
 function change(p,rebuild){Object.assign(S,p);apply();if(rebuild)build();syncUI();save()}
 seg.onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(m)change({mode:m},true)};
-minR.oninput=()=>change({minRisk:+minR.value},true);grp.oninput=()=>change({grp:+grp.value},true);
+const buildSoon=(()=>{let last=0,timer=0;return()=>{const n=performance.now();clearTimeout(timer);
+ if(n-last>=100){last=n;build()}else timer=setTimeout(()=>{last=performance.now();build()},100-(n-last))}})();   // slider drags rebuild ~10x/s instead of on every tick
+minR.oninput=()=>{change({minRisk:+minR.value});buildSoon()};grp.oninput=()=>{change({grp:+grp.value});buildSoon()};
 gridSw.onchange=()=>change({grid:gridSw.checked});spinSw.onchange=()=>{lastClick=-1e18;change({spin:spinSw.checked})};hovSw.onchange=()=>change({hoverPause:hovSw.checked});resumeR.oninput=()=>change({resume:+resumeR.value});
 spd.oninput=()=>change({spd:+spd.value});glide.oninput=()=>change({glide:+glide.value});curSw.onchange=()=>change({cursor:curSw.checked});
 thSeg.onclick=e=>{const t=e.target.dataset&&e.target.dataset.th;if(t)change({theme:t})};
@@ -487,7 +504,7 @@ function fSync(){fvL.textContent=F.vol?'\u2265 '+F.vol+'th':'any';fiL.textConten
  [fv,fi,fp,fm,fa,minR].forEach(r=>r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%'));
  fChips.innerHTML=F.chips.map((c,i)=>`<button class="chip sel" data-i="${i}" title="Remove">${esc(c.v)} \u00d7</button>`).join('')+(F.chips.length>1?'<button class="link" data-act="clear">Clear all</button>':'');
  fCont.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',F.chips.some(c=>c.t==='cont'&&c.v===b.dataset.v)))}
-const refresh=()=>{fSync();build()};
+const refresh=()=>{fSync();buildSoon()};
 function setTab(t){F.tab=t;fFilters.style.display=t==='filters'?'block':'none';fResults.style.display=t==='results'?'block':'none';
  fTabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='results')renderResults(lastVis)}
 function fOpen(o){fPanel.classList.toggle('open',o);cb.toggle('f-open',o);if(o){fSync();fUpdate(lastVis);if(F.tab==='results')renderResults(lastVis)}else hideSugg()}
@@ -527,7 +544,8 @@ function clusterLive(evs){const arr=[...evs].sort((a,b)=>b.mag-a.mag),used=new S
   out.push(g)}
  return out}
 let liveSel=null;
-function buildLive(){while(liveGroup.children.length)liveGroup.remove(liveGroup.children[0]);
+function buildLive(){if(OUT.parent&&OUT.parent.parent===liveGroup)OUT.parent.remove(OUT);
+ while(liveGroup.children.length){const m=liveGroup.children[0];liveGroup.remove(m);m.material.dispose()}
  if(S.live){const now=Date.now();
   clusterLive(LIVE.filter(e=>e.mag>=S.lm/10)).forEach(g=>{const e=g[0],age=now-Math.max(...g.map(x=>x.time)),s=.5+.5*Math.pow(Math.max(e.mag-2,0),1.25)+Math.min(1,.12*Math.log2(g.length)),
    m=new THREE.Mesh(LGEO,new THREE.MeshBasicMaterial({color:liveColor(age)}));
@@ -598,7 +616,9 @@ fetch('zones.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.length)setZones
 if(S.live)setLive(true,false);
 if(!S.intro&&S.tutorial)setTimeout(()=>tourGo(0),900);   // with the intro screen on, the tutorial starts after you click to begin
 let lastT=performance.now();
+let pendHov=null;
 function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(pendHov){const h=pendHov;pendHov=null;hover(h[0],h[1])}
  if(tour.on&&tour.i===0)pingUpdate();
  if(S.live)liveGroup.children.forEach(m=>{if(m.userData.fresh)m.scale.setScalar(m.userData.s*(1+.28*Math.sin(now/260)))});
  if(fly){const k=Math.min(1,(now-fly.t0)/fly.d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;globe.rotation.y=fly.y0+(fly.yt-fly.y0)*e;globe.rotation.x=fly.x0+(fly.xt-fly.x0)*e;cam.position.z=fly.z0+(fly.zt-fly.z0)*e;relevel();wy=wx=0;lastClick=now;
@@ -614,8 +634,8 @@ function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
  ren.render(scene,cam)}
 (function loop(){requestAnimationFrame(loop);tick(performance.now())})();
 </script><script>
-// start the fade once web fonts are ready (never wait more than 1.5 s); a second timer is a failsafe so the page can't stay blank
-Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]).then(()=>document.body.classList.add('go'));
+// start the fade once web fonts are ready (never wait more than 0.3 s); a second timer is a failsafe so the page can't stay blank
+Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,300))]).then(()=>document.body.classList.add('go'));
 setTimeout(()=>document.body.classList.add('go'),2500);
 </script>
 <noscript><style>body{opacity:1;animation:none}</style></noscript>
